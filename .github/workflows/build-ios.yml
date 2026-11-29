@@ -9,7 +9,9 @@ on:
 
 jobs:
   build:
-    runs-on: macos-14
+    # macos-14 / macos-13 已在新账号上拿不到 runner（会秒取消或永远 queued），
+    # macos-latest 目前是 macOS 15 + Xcode 16，Capacitor 6 可直接编。
+    runs-on: macos-latest
     timeout-minutes: 45
     steps:
       - name: Checkout
