@@ -4,13 +4,11 @@
   "webDir": "www",
   "bundledWebRuntime": false,
   "server": {
-    "url": "https://unis.vision",
-    "cleartext": false,
     "androidScheme": "https",
+    "cleartext": false,
     "allowNavigation": [
       "unis.vision",
-      "*.unis.vision",
-      "challenges.cloudflare.com"
+      "*.unis.vision"
     ]
   },
   "android": {

@@ -1,46 +1,1275 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="zh-CN">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#08090b">
-<title>Uni AI</title>
-<style>
-  html, body { height: 100%; margin: 0; }
-  body {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    background: #08090b;
-    color: #e7e9ee;
-    font-family: -apple-system, "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
-    padding: 28px;
-    text-align: center;
-  }
-  .mark {
-    width: 60px; height: 60px;
-    margin: 0 auto 20px;
-    border-radius: 15px;
-    background: #fff;
-    display: grid; place-items: center;
-    font-size: 28px; font-weight: 800;
-    color: #050505; letter-spacing: -1px;
-  }
-  h1 { margin: 0 0 8px; font-size: 17px; font-weight: 600; }
-  p { margin: 0; font-size: 13.5px; line-height: 1.6; color: #8b9099; }
-</style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#08090b">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Uni AI">
+  <link rel="icon" type="image/png" href="assets/uni-ai-logo-128.png">
+  <link rel="apple-touch-icon" href="assets/icon-192.png">
+  <meta name="robots" content="noindex, nofollow, noarchive">
+  <meta name="referrer" content="no-referrer">
+  <title>Uni AI</title>
+  <style nonce="gv8z8knw9hcrzpqk7amwew">
+    :root {
+      color-scheme: dark;
+      --bg: #08090b;
+      --surface: #0d0f12;
+      --raised: #14161a;
+      --raised-2: #1b1e24;
+      --line: #1f2228;
+      --line-2: #2b2f37;
+      --text: #edeef1;
+      --text-2: #9ba2ad;
+      --text-3: #646b76;
+      --accent: #6f8dff;
+      --ok: #4ec98a;
+      --danger: #f2777b;
+      --sidebar: 264px;
+      --radius: 12px;
+      font: 14px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC",
+        "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      font-synthesis: none;
+      -webkit-text-size-adjust: 100%;
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+    }
+    * { box-sizing: border-box; }
+    html { background: var(--bg); }
+    body {
+      margin: 0;
+      min-width: 320px;
+      min-height: 100vh;
+      color: var(--text);
+      background: var(--bg);
+      -webkit-tap-highlight-color: transparent;
+    }
+    button, textarea, input { color: inherit; font: inherit; }
+    /* iOS refuses focus on fields inside layers that inherited user-select:none */
+    textarea, input { -webkit-user-select: text; user-select: text; }
+    button { cursor: pointer; touch-action: manipulation; }
+    button:focus-visible, textarea:focus-visible, input:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+    ::selection { background: rgba(111,141,255,.3); }
+
+    /* ---------- shell ---------- */
+    .app {
+      display: flex;
+      width: 100%;
+      height: 100vh;
+      height: 100dvh;
+      overflow: hidden;
+      background: var(--bg);
+    }
+    .sidebar {
+      position: relative;
+      z-index: 5;
+      display: flex;
+      flex: 0 0 var(--sidebar);
+      min-width: 0;
+      flex-direction: column;
+      padding: 0;
+      border-right: 1px solid var(--line);
+      background: var(--surface);
+      transition: transform .22s ease;
+    }
+    .brand-row {
+      display: flex;
+      min-height: 56px;
+      align-items: center;
+      gap: 10px;
+      padding: 0 14px;
+      border-bottom: 1px solid var(--line);
+    }
+    .brand-icon { display: grid; width: 26px; height: 26px; flex: 0 0 26px; place-items: center; }
+    .brand-icon svg { display: block; width: 26px; height: 26px; }
+    .brand-name { font-size: 13.5px; font-weight: 600; letter-spacing: -.01em; }
+    .brand-caption { margin-top: 1px; color: var(--text-3); font-size: 10.5px; letter-spacing: .04em; }
+    .new-chat {
+      display: flex;
+      width: calc(100% - 20px);
+      min-height: 36px;
+      margin: 12px 10px 0;
+      align-items: center;
+      gap: 8px;
+      padding: 0 11px;
+      border: 1px solid var(--line-2);
+      border-radius: 9px;
+      background: var(--raised);
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 500;
+      text-align: left;
+      transition: background .15s ease, border-color .15s ease;
+    }
+    .new-chat:hover { background: var(--raised-2); border-color: #363b45; }
+    .new-chat svg { width: 14px; height: 14px; flex: 0 0 14px; color: var(--text-2); }
+    .nav-label {
+      padding: 20px 16px 8px;
+      color: var(--text-3);
+      font-size: 10.5px;
+      font-weight: 600;
+      letter-spacing: .06em;
+      text-transform: uppercase;
+    }
+    .history-list {
+      display: flex;
+      flex: 1;
+      min-height: 0;
+      flex-direction: column;
+      gap: 1px;
+      padding: 0 10px;
+      overflow-y: auto;
+      scrollbar-width: thin;
+      scrollbar-color: var(--line-2) transparent;
+    }
+    .history-item {
+      position: relative;
+      display: flex;
+      width: 100%;
+      min-height: 33px;
+      align-items: center;
+      gap: 8px;
+      padding: 0 9px;
+      overflow: hidden;
+      border: 0;
+      border-radius: 7px;
+      background: transparent;
+      color: var(--text-2);
+      text-align: left;
+      font-size: 12.5px;
+      transition: background .12s ease, color .12s ease;
+    }
+    .history-item:hover { background: var(--raised); color: var(--text); }
+    .history-item.active { background: var(--raised); color: var(--text); font-weight: 500; }
+    .history-item.active::before {
+      position: absolute;
+      top: 9px;
+      bottom: 9px;
+      left: 0;
+      width: 2px;
+      border-radius: 2px;
+      background: var(--text);
+      content: "";
+    }
+    .history-item span:last-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .history-item svg { flex: 0 0 13px; opacity: .55; }
+    .sidebar-bottom { padding: 10px 10px 12px; border-top: 1px solid var(--line); }
+    .profile { display: flex; align-items: center; gap: 9px; padding: 2px; }
+    .avatar {
+      display: grid;
+      width: 28px;
+      height: 28px;
+      flex: 0 0 28px;
+      place-items: center;
+      border-radius: 8px;
+      background: var(--raised-2);
+      color: var(--text-2);
+      font-size: 11.5px;
+      font-weight: 600;
+      text-transform: uppercase;
+    }
+    .profile-name { font-size: 12.5px; font-weight: 500; }
+    .profile-note {
+      max-width: 150px;
+      overflow: hidden;
+      color: var(--text-3);
+      font-size: 11px;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .logout-row { display: flex; margin-top: 10px; }
+    .logout-btn {
+      flex: 1;
+      padding: 6px 10px;
+      border: 1px solid var(--line);
+      border-radius: 7px;
+      background: transparent;
+      color: var(--text-3);
+      font-size: 11.5px;
+      transition: color .15s ease, border-color .15s ease;
+    }
+    .logout-btn:hover { color: var(--text); border-color: var(--line-2); }
+
+    /* ---------- workspace ---------- */
+    .workspace {
+      position: relative;
+      display: flex;
+      flex: 1;
+      min-width: 0;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .topbar {
+      display: flex;
+      min-height: 56px;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 0 20px;
+      border-bottom: 1px solid var(--line);
+    }
+    .topbar-left { display: flex; min-width: 0; align-items: center; gap: 10px; }
+    .topbar-right { display: flex; align-items: center; gap: 8px; }
+    .page-title {
+      overflow: hidden;
+      font-size: 13px;
+      font-weight: 500;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .eyebrow { display: none; }
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 9px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      color: var(--text-3);
+      font-size: 11px;
+      white-space: nowrap;
+    }
+    .status-dot { width: 5px; height: 5px; border-radius: 50%; background: var(--ok); }
+    .icon-button {
+      display: grid;
+      width: 30px;
+      height: 30px;
+      flex: 0 0 30px;
+      place-items: center;
+      border: 1px solid transparent;
+      border-radius: 7px;
+      background: transparent;
+      color: var(--text-2);
+      transition: background .14s ease, color .14s ease;
+    }
+    .icon-button:hover { background: var(--raised); color: var(--text); }
+    .icon-button:active { background: var(--raised-2); }
+    .icon-button svg { width: 15px; height: 15px; }
+    .mobile-menu { display: none; }
+
+    /* ---------- messages ---------- */
+    #messages {
+      display: flex;
+      flex: 1;
+      min-height: 0;
+      flex-direction: column;
+      overflow-y: auto;
+      padding: 28px 24px 8px;
+      scrollbar-width: thin;
+      scrollbar-color: var(--line-2) transparent;
+      -webkit-overflow-scrolling: touch;
+    }
+    .welcome {
+      display: flex;
+      width: 100%;
+      max-width: 720px;
+      flex: 1;
+      flex-direction: column;
+      justify-content: center;
+      align-self: center;
+      padding-bottom: 6vh;
+    }
+    .welcome-mark { display: grid; width: 44px; height: 44px; place-items: center; margin-bottom: 22px; }
+    .welcome-mark svg { width: 44px; height: 44px; }
+    .welcome h1 {
+      max-width: 620px;
+      margin: 0;
+      font-size: clamp(28px, 4.4vw, 40px);
+      font-weight: 500;
+      line-height: 1.22;
+      letter-spacing: -.03em;
+    }
+    .welcome h1 em { color: var(--text-2); font-style: normal; }
+    .welcome-copy {
+      max-width: 500px;
+      margin: 14px 0 0;
+      color: var(--text-2);
+      font-size: 13.5px;
+      line-height: 1.75;
+    }
+    .section-kicker {
+      margin: 34px 0 10px;
+      color: var(--text-3);
+      font-size: 10.5px;
+      font-weight: 600;
+      letter-spacing: .06em;
+      text-transform: uppercase;
+    }
+    .suggestions { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+    .suggestion {
+      padding: 13px 14px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: var(--surface);
+      color: var(--text);
+      text-align: left;
+      transition: background .14s ease, border-color .14s ease;
+    }
+    .suggestion:hover { background: var(--raised); border-color: var(--line-2); }
+    .suggestion:active { background: var(--raised-2); }
+    .suggestion-icon { display: none; }
+    .suggestion-title { display: block; font-size: 12.5px; font-weight: 500; }
+    .suggestion-desc { display: block; margin-top: 2px; color: var(--text-3); font-size: 11.5px; line-height: 1.5; }
+
+    .message { width: 100%; max-width: 720px; margin: 0 auto 18px; }
+    .message.user { display: flex; justify-content: flex-end; }
+    .message-head { display: none; }
+    .message-body {
+      color: var(--text);
+      font-size: 14px;
+      line-height: 1.72;
+      overflow-wrap: anywhere;
+    }
+    .message.user .message-body {
+      max-width: 78%;
+      margin-left: auto;
+      padding: 9px 13px;
+      border: 1px solid var(--line-2);
+      border-radius: 12px;
+      background: var(--raised);
+      font-size: 13.5px;
+    }
+    .message-meta { margin-top: 6px; color: var(--text-3); font-size: 11px; }
+    .message-body p { margin: 0 0 10px; }
+    .message-body p:last-child { margin-bottom: 0; }
+    .message-body h1, .message-body h2, .message-body h3 {
+      margin: 16px 0 8px;
+      font-size: 1.02em;
+      font-weight: 600;
+    }
+    .message-body ul, .message-body ol { margin: 8px 0; padding-left: 20px; }
+    .message-body li { margin: 3px 0; }
+    .message-body code {
+      padding: 1.5px 5px;
+      border: 1px solid var(--line);
+      border-radius: 5px;
+      background: var(--surface);
+      color: #cfd6e4;
+      font: .88em ui-monospace, SFMono-Regular, Consolas, monospace;
+    }
+    .message-body pre {
+      overflow-x: auto;
+      margin: 10px 0;
+      padding: 12px 14px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: var(--surface);
+    }
+    .message-body pre code { padding: 0; border: 0; background: none; }
+    .message-body blockquote {
+      margin: 10px 0;
+      padding: 1px 0 1px 12px;
+      border-left: 2px solid var(--line-2);
+      color: var(--text-2);
+    }
+
+    /* ---------- composer ---------- */
+    .composer-area { padding: 6px 24px 18px; }
+    .composer-shell {
+      width: 100%;
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 8px 8px 8px 14px;
+      border: 1px solid var(--line-2);
+      border-radius: 13px;
+      background: var(--raised);
+      transition: border-color .15s ease, background .15s ease;
+    }
+    .composer-shell:focus-within { border-color: #3b414b; background: #171a1f; }
+    .composer-row { display: flex; align-items: flex-end; gap: 8px; }
+    textarea {
+      display: block;
+      flex: 1;
+      min-width: 0;
+      min-height: 34px;
+      max-height: 168px;
+      padding: 7px 0 6px;
+      resize: none;
+      border: 0;
+      outline: 0;
+      background: transparent;
+      color: var(--text);
+      font-size: 14px;
+      line-height: 1.6;
+    }
+    textarea::placeholder { color: var(--text-3); }
+    .send-button {
+      display: grid;
+      width: 32px;
+      height: 32px;
+      flex: 0 0 32px;
+      place-items: center;
+      border: 0;
+      border-radius: 9px;
+      background: var(--text);
+      color: #0a0b0d;
+      transition: opacity .14s ease, transform .1s ease;
+    }
+    .send-button:hover:not(:disabled) { opacity: .88; }
+    .send-button:active:not(:disabled) { transform: scale(.95); }
+    .send-button:disabled { opacity: .32; cursor: default; }
+    .send-button svg { width: 15px; height: 15px; }
+    .composer-foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 7px 2px 0;
+      color: var(--text-3);
+      font-size: 10.5px;
+    }
+    #status { color: var(--text-2); }
+    .foot-note { text-align: right; }
+    .scrim { display: none; }
+
+    /* ---------- account ---------- */
+    body.auth-locked .app { display: none; }
+    .auth-screen {
+      display: grid;
+      min-height: 100vh;
+      min-height: 100dvh;
+      align-content: center;
+      justify-items: center;
+      padding: 32px 18px;
+      background:
+        radial-gradient(58% 46% at 50% -6%, #14171d 0%, rgba(20,23,29,0) 72%),
+        var(--bg);
+    }
+    .auth-screen[hidden] { display: none; }
+    .auth-card {
+      width: min(392px, 100%);
+      padding: 26px 24px 22px;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      background: var(--surface);
+    }
+    .auth-brand { display: flex; align-items: center; gap: 9px; margin-bottom: 20px; }
+    .auth-brand .brand-icon { width: 28px; height: 28px; flex: 0 0 28px; }
+    .auth-brand .brand-icon svg { width: 28px; height: 28px; }
+    .auth-brand-name { font-size: 13.5px; font-weight: 600; }
+    .auth-brand-sub { color: var(--text-3); font-size: 11.5px; }
+    .auth-title { margin: 0 0 5px; font-size: 19px; font-weight: 600; letter-spacing: -.02em; }
+    .auth-sub { margin: 0 0 18px; color: var(--text-2); font-size: 13px; }
+    .auth-tabs {
+      display: flex;
+      gap: 2px;
+      padding: 3px;
+      margin-bottom: 16px;
+      border: 1px solid var(--line);
+      border-radius: 9px;
+      background: var(--bg);
+    }
+    .auth-tab {
+      flex: 1;
+      padding: 6px 0;
+      border: 0;
+      border-radius: 6px;
+      background: transparent;
+      color: var(--text-2);
+      font-size: 12.5px;
+      transition: background .14s ease, color .14s ease;
+    }
+    .auth-tab[aria-selected="true"] { background: var(--raised-2); color: var(--text); font-weight: 500; }
+    .auth-field { display: block; margin-bottom: 12px; }
+    .auth-field > span { display: block; margin-bottom: 6px; color: var(--text-2); font-size: 11.5px; }
+    .auth-input {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--line-2);
+      border-radius: 9px;
+      background: var(--bg);
+      color: var(--text);
+      font-size: 16px;
+      line-height: 1.4;
+      transition: border-color .14s ease;
+    }
+    .auth-input::placeholder { color: var(--text-3); }
+    .auth-input:focus { outline: none; border-color: var(--accent); }
+    .auth-row { display: flex; gap: 8px; align-items: flex-end; }
+    .auth-row[hidden] { display: none; }
+    .auth-row .auth-field { flex: 1; margin-bottom: 0; }
+    .auth-code-btn {
+      flex: 0 0 auto;
+      padding: 10px 12px;
+      border: 1px solid var(--line-2);
+      border-radius: 9px;
+      background: var(--raised);
+      color: var(--text);
+      font-size: 12.5px;
+      white-space: nowrap;
+      transition: background .14s ease, opacity .14s ease;
+    }
+    .auth-code-btn:hover:not(:disabled) { background: var(--raised-2); }
+    .auth-code-btn:disabled { opacity: .45; cursor: default; }
+    .auth-submit {
+      width: 100%;
+      margin-top: 4px;
+      padding: 11px;
+      border: 0;
+      border-radius: 9px;
+      background: var(--text);
+      color: #0a0b0d;
+      font-size: 13.5px;
+      font-weight: 600;
+      transition: opacity .14s ease;
+    }
+    .auth-submit:hover:not(:disabled) { opacity: .88; }
+    .auth-submit:disabled { opacity: .5; cursor: progress; }
+    .auth-note { min-height: 18px; margin: 10px 0 0; color: var(--text-2); font-size: 12px; line-height: 1.5; }
+    .auth-note[data-kind="error"] { color: var(--danger); }
+    .auth-note[data-kind="ok"] { color: var(--ok); }
+    .auth-foot { margin: 14px 0 0; color: var(--text-3); font-size: 11px; line-height: 1.6; }
+    .auth-cancel {
+      display: none;
+      width: 100%;
+      margin-top: 8px;
+      padding: 8px;
+      border: 1px solid var(--line);
+      border-radius: 9px;
+      background: transparent;
+      color: var(--text-2);
+      font-size: 12px;
+    }
+    .auth-cancel[data-show="1"] { display: block; }
+    .auth-remember {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      margin: 2px 0 10px;
+      color: var(--text-2);
+      font-size: 12px;
+      cursor: pointer;
+    }
+    .auth-remember input { width: 14px; height: 14px; margin: 0; accent-color: var(--accent); cursor: pointer; }
+    .auth-turnstile { display: flex; justify-content: center; margin: 4px 0 10px; min-height: 0; }
+    .auth-turnstile:empty { display: none; }
+    .ts-hint {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12.5px;
+      line-height: 1.5;
+      color: var(--danger);
+      text-align: left;
+    }
+    .ts-retry {
+      flex: none;
+      padding: 2px 9px;
+      font-size: 12px;
+      color: var(--text);
+      background: var(--raised);
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      cursor: pointer;
+    }
+    .ts-retry:hover { border-color: var(--line-2); }
+    .auth-split {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin: 14px 0 10px;
+      color: var(--text-3);
+      font-size: 11px;
+    }
+    .auth-split[hidden] { display: none; }
+    .auth-split::before, .auth-split::after { content: ""; flex: 1; height: 1px; background: var(--line); }
+    .auth-passkey {
+      display: flex;
+      width: 100%;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      padding: 10px;
+      border: 1px solid var(--line-2);
+      border-radius: 9px;
+      background: var(--raised);
+      color: var(--text);
+      font-size: 12.5px;
+      transition: background .14s ease;
+    }
+    .auth-passkey[hidden] { display: none; }
+    .auth-passkey:hover:not(:disabled) { background: var(--raised-2); }
+    .auth-passkey:disabled { opacity: .5; cursor: progress; }
+    .auth-passkey svg { width: 15px; height: 15px; flex: 0 0 15px; }
+    .passkey-btn {
+      width: 100%;
+      margin-bottom: 7px;
+      padding: 6px 10px;
+      border: 1px solid var(--line);
+      border-radius: 7px;
+      background: transparent;
+      color: var(--text-3);
+      font-size: 11.5px;
+      transition: color .14s ease, border-color .14s ease;
+    }
+    .passkey-btn[hidden] { display: none; }
+    .passkey-btn:hover:not(:disabled) { color: var(--text); border-color: var(--line-2); }
+    .passkey-btn:disabled { opacity: .55; cursor: progress; }
+
+    /* ---------- responsive ---------- */
+    @media (max-width: 860px) {
+      .sidebar {
+        position: fixed;
+        top: 0;
+        bottom: 0;
+        left: 0;
+        width: min(280px, calc(100vw - 56px));
+        transform: translateX(-102%);
+        border-right: 1px solid var(--line);
+        box-shadow: 12px 0 40px rgba(0,0,0,.5);
+      }
+      .sidebar.open { transform: translateX(0); }
+      .scrim.show {
+        position: fixed;
+        z-index: 4;
+        inset: 0;
+        display: block;
+        background: rgba(0,0,0,.55);
+      }
+      .mobile-menu { display: grid; }
+      #messages { padding: 20px 16px 6px; }
+      .composer-area { padding: 6px 14px max(12px, env(safe-area-inset-bottom)); }
+      .suggestions { grid-template-columns: 1fr; }
+      /* iOS zooms the whole page when a focused field is under 16px */
+      textarea { font-size: 16px; }
+      .message.user .message-body { max-width: 86%; }
+    }
+    @media (max-width: 560px) {
+      .topbar { min-height: 52px; padding: 0 12px; }
+      .status-pill { display: none; }
+      .welcome h1 { font-size: 26px; }
+      .welcome-copy { font-size: 13px; }
+      .welcome-mark { width: 38px; height: 38px; margin-bottom: 16px; }
+      .welcome-mark svg { width: 38px; height: 38px; }
+      .auth-card { padding: 22px 18px 18px; }
+      .auth-row { flex-direction: column; align-items: stretch; }
+      .auth-code-btn { margin-top: 8px; }
+      .foot-note { display: none; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
+    }
+    </style>
+<script src="app-env.js" defer></script>
 </head>
-<body>
-  <div>
-    <div class="mark">Y</div>
-    <h1>正在连接 Uni AI</h1>
-    <p>如果长时间没有反应，请检查网络。</p>
+<body class="auth-locked">
+  <div class="auth-screen" id="auth-screen">
+    <div class="auth-card">
+      <div class="auth-brand">
+        <div class="brand-icon" aria-hidden="true"><svg viewBox="0 0 512 512" aria-hidden="true"><rect width="512" height="512" rx="116" fill="#ffffff"/><g transform="translate(-73.2,-48.9) scale(0.6)"><path d="M 275.5,196.9 L 275.5,819.4 L 821.7,819.4 L 472.1,760.8 L 469.3,758.9 L 470.2,664.7 L 475.0,647.4 L 486.4,625.4 L 653.5,396.7 L 802.7,200.8 L 294.5,201.7 L 385.7,273.8 L 624.1,273.8 L 633.6,275.7 L 643.1,283.4 L 644.0,295.9 L 631.7,312.2 L 574.7,374.6 L 443.6,523.5 L 394.2,582.1 L 367.6,616.7 L 337.2,663.8 L 320.1,697.4 L 303.0,741.6 L 287.8,788.7 L 284.0,805.9 L 282.1,807.9 L 281.2,806.9 L 284.0,780.0 L 291.6,655.1 L 296.4,635.9 L 304.9,616.7 L 317.3,598.5 L 335.3,579.2 L 361.0,557.1 L 441.7,479.3 L 477.8,449.6 L 484.5,442.8 L 485.4,436.1 L 366.7,298.7 Z" fill="#050505" fill-rule="evenodd"/></g></svg></div>
+        <div><div class="auth-brand-name">Uni AI</div><div class="auth-brand-sub">Intelligent workspace</div></div>
+      </div>
+      <h1 class="auth-title" id="auth-title">登录你的工作空间</h1>
+      <p class="auth-sub" id="auth-sub">使用邮箱和密码继续。</p>
+      <div class="auth-tabs" role="tablist" aria-label="登录或注册">
+        <button class="auth-tab" type="button" role="tab" data-auth-tab="login" aria-selected="true">登录</button>
+        <button class="auth-tab" type="button" role="tab" data-auth-tab="register" aria-selected="false">注册</button>
+      </div>
+      <form id="auth-form" novalidate>
+        <label class="auth-field"><span>邮箱</span><input class="auth-input" id="auth-email" type="email" name="email" autocomplete="username" inputmode="email" spellcheck="false" placeholder="you@example.com" required></label>
+        <div class="auth-row" id="auth-code-row">
+          <label class="auth-field"><span>邮箱验证码</span><input class="auth-input" id="auth-code" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="6 位数字"></label>
+          <button class="auth-code-btn" id="auth-send-code" type="button">获取验证码</button>
+        </div>
+        <label class="auth-field"><span>密码</span><input class="auth-input" id="auth-password" type="password" name="password" autocomplete="current-password" placeholder="至少 8 位，含字母和数字" required></label>
+        <label class="auth-remember"><input type="checkbox" id="auth-remember" checked><span>记住我 30 天</span></label>
+        <div class="auth-turnstile" id="auth-turnstile"></div>
+        <button class="auth-submit" id="auth-submit" type="submit">登录</button>
+        <p class="auth-note" id="auth-note" role="status" aria-live="polite"></p>
+        <button class="auth-cancel" id="auth-cancel" type="button">返回登录</button>
+      </form>
+      <div class="auth-split" id="passkey-split" hidden><span>或</span></div>
+      <button class="auth-passkey" id="passkey-login" type="button" hidden>
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 3.5c-3.9 0-7 3-7 6.7v2.3" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><path d="M12 3.5c3.9 0 7 3 7 6.7v3.4c0 1.2.4 2.4 1.1 3.4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><path d="M8.4 20.6c-.9-1.1-1.4-2.5-1.4-4v-6.2a5 5 0 0 1 10 0v7.2" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><circle cx="12" cy="11.4" r="1.7" fill="currentColor"/></svg>
+        <span>用指纹 / 面容一键登录</span>
+      </button>
+      <p class="auth-foot">邮箱仅用于登录与账号找回，不会用于营销，也不会提供给第三方。请勿在公共设备上勾选「记住我」。</p>
+    </div>
   </div>
-  <script>
-    // 远程地址可达时由 Capacitor 直接接管；此页仅作首帧兜底
-    setTimeout(function () {
-      if (!window.Capacitor) location.replace('https://unis.vision');
-    }, 400);
+  <div class="app">
+    <aside class="sidebar glass" id="sidebar" aria-label="主导航">
+      <div class="brand-row">
+        <div class="brand-icon" aria-hidden="true"><svg viewBox="0 0 512 512" aria-hidden="true"><rect width="512" height="512" rx="116" fill="#ffffff"/><g transform="translate(-73.2,-48.9) scale(0.6)"><path d="M 275.5,196.9 L 275.5,819.4 L 821.7,819.4 L 472.1,760.8 L 469.3,758.9 L 470.2,664.7 L 475.0,647.4 L 486.4,625.4 L 653.5,396.7 L 802.7,200.8 L 294.5,201.7 L 385.7,273.8 L 624.1,273.8 L 633.6,275.7 L 643.1,283.4 L 644.0,295.9 L 631.7,312.2 L 574.7,374.6 L 443.6,523.5 L 394.2,582.1 L 367.6,616.7 L 337.2,663.8 L 320.1,697.4 L 303.0,741.6 L 287.8,788.7 L 284.0,805.9 L 282.1,807.9 L 281.2,806.9 L 284.0,780.0 L 291.6,655.1 L 296.4,635.9 L 304.9,616.7 L 317.3,598.5 L 335.3,579.2 L 361.0,557.1 L 441.7,479.3 L 477.8,449.6 L 484.5,442.8 L 485.4,436.1 L 366.7,298.7 Z" fill="#050505" fill-rule="evenodd"/></g></svg></div>
+        <div><div class="brand-name">Uni AI</div><div class="brand-caption">Intelligent workspace</div></div>
+      </div>
+      <button class="new-chat" id="new-chat" type="button"><span aria-hidden="true">＋</span> 开启新对话</button>
+      <div class="nav-label">Recent conversations</div>
+      <nav class="history-list" id="history-list" aria-label="最近对话"></nav>
+      <div class="sidebar-bottom">
+        <div class="profile"><div class="avatar" id="profile-avatar">U</div><div><div class="profile-name" id="profile-name">Uni Workspace</div><div class="profile-note" id="profile-note">Personal intelligence system</div></div></div>
+        <button class="passkey-btn" id="passkey-btn" type="button" hidden>启用指纹 / 面容登录</button>
+        <div class="logout-row"><button class="logout-btn" id="logout-btn" type="button">退出登录</button></div>
+      </div>
+    </aside>
+    <div class="scrim" id="scrim"></div>
+    <main class="workspace glass">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="icon-button mobile-menu" id="menu-toggle" type="button" aria-label="打开导航"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+          <div><div class="eyebrow">Your private workspace</div><div class="page-title" id="page-title">新对话</div></div>
+        </div>
+        <div class="topbar-right"><div class="status-pill"><span class="status-dot"></span> 服务连接就绪</div><button class="icon-button" id="clear-chat" type="button" title="清空当前对话" aria-label="清空当前对话"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 11v6m4-6v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg></button></div>
+      </header>
+      <section id="messages" aria-live="polite" aria-label="对话内容">
+        <div class="welcome" id="welcome">
+          <div class="welcome-mark" aria-hidden="true"><svg viewBox="0 0 512 512" aria-hidden="true"><rect width="512" height="512" rx="116" fill="#ffffff"/><g transform="translate(-73.2,-48.9) scale(0.6)"><path d="M 275.5,196.9 L 275.5,819.4 L 821.7,819.4 L 472.1,760.8 L 469.3,758.9 L 470.2,664.7 L 475.0,647.4 L 486.4,625.4 L 653.5,396.7 L 802.7,200.8 L 294.5,201.7 L 385.7,273.8 L 624.1,273.8 L 633.6,275.7 L 643.1,283.4 L 644.0,295.9 L 631.7,312.2 L 574.7,374.6 L 443.6,523.5 L 394.2,582.1 L 367.6,616.7 L 337.2,663.8 L 320.1,697.4 L 303.0,741.6 L 287.8,788.7 L 284.0,805.9 L 282.1,807.9 L 281.2,806.9 L 284.0,780.0 L 291.6,655.1 L 296.4,635.9 L 304.9,616.7 L 317.3,598.5 L 335.3,579.2 L 361.0,557.1 L 441.7,479.3 L 477.8,449.6 L 484.5,442.8 L 485.4,436.1 L 366.7,298.7 Z" fill="#050505" fill-rule="evenodd"/></g></svg></div>
+          <h1>把复杂问题，<br><em>拆解成清晰行动。</em></h1>
+          <p class="welcome-copy">这里是 Uni AI 的工作空间。围绕知识、业务与竞赛任务展开思考，让每一次对话都更接近可执行的结果。</p>
+          <div class="section-kicker">Start with a direction</div>
+          <div class="suggestions" aria-label="快捷入口">
+            <button class="suggestion" type="button" data-prompt="帮我制定一份本周的技能竞赛备赛计划。"><span class="suggestion-icon">↗</span><span class="suggestion-title">制定备赛计划</span><span class="suggestion-desc">把目标拆成每周可执行的任务</span></button>
+            <button class="suggestion" type="button" data-prompt="请用循序渐进的方式讲解一个我正在学习的技能知识点。"><span class="suggestion-icon">⌘</span><span class="suggestion-title">讲解专业知识</span><span class="suggestion-desc">从概念、逻辑到业务应用</span></button>
+            <button class="suggestion" type="button" data-prompt="请模拟一位技能竞赛评委，向我提出一道练习题。"><span class="suggestion-icon">◇</span><span class="suggestion-title">模拟竞赛任务</span><span class="suggestion-desc">用评审视角检验理解与表达</span></button>
+          </div>
+        </div>
+      </section>
+      <div class="composer-area">
+        <div class="composer-shell">
+          <form id="chat-form" class="composer-row">
+            <textarea id="prompt" aria-label="输入消息" placeholder="向 Uni AI 提出问题，或描述你正在处理的任务…" maxlength="16000" rows="1" required></textarea>
+            <button class="send-button" id="send" type="submit" aria-label="发送消息" title="发送"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5m-6 6 6-6 6 6"/></svg></button>
+          </form>
+          <div class="composer-foot"><span id="status" role="status" aria-live="polite">Enter 发送 · Shift + Enter 换行</span><span class="foot-note">模型回复仅供备赛参考，请结合竞赛规程核实。</span></div>
+        </div>
+      </div>
+    </main>
+  </div>
+  <script nonce="gv8z8knw9hcrzpqk7amwew">
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => { navigator.serviceWorker.register('/sw.js').catch(() => {}); });
+    }
+    const form = document.querySelector('#chat-form');
+    const promptBox = document.querySelector('#prompt');
+    const messagesNode = document.querySelector('#messages');
+    const statusNode = document.querySelector('#status');
+    const clearButton = document.querySelector('#clear-chat');
+    const sendButton = document.querySelector('#send');
+    const welcomeMarkup = document.querySelector('#welcome').outerHTML;
+    const historyList = document.querySelector('#history-list');
+    const pageTitle = document.querySelector('#page-title');
+    const sidebar = document.querySelector('#sidebar');
+    const scrim = document.querySelector('#scrim');
+    const STORAGE_KEY = 'uni-ai-local-conversations-v1';
+    let conversations = loadConversations();
+    let activeId = null;
+    let isSending = false;
+
+    function loadConversations() {
+      try { const value = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]'); return Array.isArray(value) ? value : []; }
+      catch { return []; }
+    }
+    function saveConversations() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(conversations.slice(0, 40))); }
+      catch { statusNode.textContent = '本地历史保存失败，可能是浏览器存储空间不足。'; }
+    }
+    function currentConversation() { return conversations.find(item => item.id === activeId) || null; }
+    function closeSidebar() { sidebar.classList.remove('open'); scrim.classList.remove('show'); }
+    function createConversation() {
+      if (isSending) return;
+      const item = { id: `${Date.now()}-${Math.random().toString(36).slice(2,8)}`, title: '新对话', messages: [], updatedAt: Date.now() };
+      conversations.unshift(item); activeId = item.id; saveConversations(); renderHistory(); renderConversation(); closeSidebar(); promptBox.focus();
+    }
+    function renderHistory() {
+      historyList.replaceChildren();
+      conversations.sort((a,b) => b.updatedAt - a.updatedAt).slice(0,40).forEach(item => {
+        const button = document.createElement('button'); button.type = 'button'; button.className = `history-item${item.id === activeId ? ' active' : ''}`;
+        button.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 5h11a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H8l-5-4V9l5-4Z"/><path d="M8 10h8M8 14h5"/></svg>';
+        const label = document.createElement('span'); label.textContent = item.title || '新对话'; button.append(label);
+        button.addEventListener('click', () => { if (isSending) return; activeId = item.id; renderHistory(); renderConversation(); closeSidebar(); });
+        historyList.append(button);
+      });
+    }
+    function escapeHtml(value) { return value.replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char])); }
+    function renderMarkdown(source) {
+      const lines = escapeHtml(source).replace(/\r/g,'').split('\n');
+      let html = '', paragraph = [], listType = null, inCode = false, code = [];
+      const inline = text => text.replace(/`([^`]+)`/g,'<code>$1</code>').replace(/\*\*(.+?)\*\*/g,'<strong>$1</strong>').replace(/\*(.+?)\*/g,'<em>$1</em>');
+      const flushParagraph = () => { if (paragraph.length) { html += `<p>${inline(paragraph.join('<br>'))}</p>`; paragraph = []; } };
+      const flushList = () => { if (listType) { html += `</${listType}>`; listType = null; } };
+      for (const line of lines) {
+        if (line.trim().startsWith('```')) { if (inCode) { html += `<pre><code>${code.join('\n')}</code></pre>`; code = []; inCode = false; } else { flushParagraph(); flushList(); inCode = true; } continue; }
+        if (inCode) { code.push(line); continue; }
+        const heading = line.match(/^(#{1,3})\s+(.+)$/);
+        const list = line.match(/^\s*[-*+]\s+(.+)$/);
+        const ordered = line.match(/^\s*\d+[.)]\s+(.+)$/);
+        if (heading) { flushParagraph(); flushList(); const level = heading[1].length; html += `<h${level}>${inline(heading[2])}</h${level}>`; }
+        else if (list || ordered) { flushParagraph(); const nextType = ordered ? 'ol' : 'ul'; if (listType !== nextType) { flushList(); listType = nextType; html += `<${listType}>`; } html += `<li>${inline((list || ordered)[1])}</li>`; }
+        else if (/^&gt;\s?/.test(line)) { flushParagraph(); flushList(); html += `<blockquote>${inline(line.replace(/^&gt;\s?/,''))}</blockquote>`; }
+        else if (!line.trim()) { flushParagraph(); flushList(); }
+        else { flushList(); paragraph.push(line); }
+      }
+      if (inCode) html += `<pre><code>${code.join('\n')}</code></pre>`;
+      flushParagraph(); flushList(); return html;
+    }
+    function addMessage(role, content, meta = '') {
+      const node = document.createElement('article'); node.className = `message ${role}`;
+      const head = document.createElement('div'); head.className = 'message-head';
+      const avatar = document.createElement('span'); avatar.className = 'message-avatar'; avatar.textContent = role === 'user' ? 'U' : 'Y';
+      const name = document.createElement('span'); name.textContent = role === 'user' ? 'You' : 'Uni AI'; head.append(avatar,name);
+      const body = document.createElement('div'); body.className = 'message-body';
+      if (role === 'assistant') body.innerHTML = renderMarkdown(content); else body.textContent = content;
+      node.append(head,body);
+      if (meta) { const details = document.createElement('div'); details.className = 'message-meta'; details.textContent = meta; body.append(details); }
+      messagesNode.append(node); node.scrollIntoView({behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',block:'nearest'}); return node;
+    }
+    function renderConversation() {
+      const item = currentConversation();
+      if (!item || item.messages.length === 0) { messagesNode.innerHTML = welcomeMarkup; pageTitle.textContent = item?.title || '新对话'; bindSuggestions(); return; }
+      pageTitle.textContent = item.title;
+      messagesNode.replaceChildren(); item.messages.forEach(message => addMessage(message.role,message.content,message.meta || ''));
+    }
+    function bindSuggestions() { document.querySelectorAll('[data-prompt]').forEach(button => button.addEventListener('click', () => { promptBox.value = button.dataset.prompt; promptBox.focus(); autoResize(); })); }
+    function autoResize() { promptBox.style.height = 'auto'; promptBox.style.height = `${Math.min(promptBox.scrollHeight,180)}px`; }
+    function setSending(value) { isSending = value; sendButton.disabled = value; clearButton.disabled = value; promptBox.disabled = value; sendButton.setAttribute('aria-label',value ? '正在发送' : '发送消息'); }
+    function updateConversationTitle(item, firstMessage) { if (item.messages.filter(m => m.role === 'user').length === 1) { item.title = firstMessage.replace(/\s+/g,' ').slice(0,24) || '新对话'; pageTitle.textContent = item.title; } }
+
+    document.querySelector('#new-chat').addEventListener('click',createConversation);
+    document.querySelector('#menu-toggle').addEventListener('click',() => { sidebar.classList.add('open'); scrim.classList.add('show'); });
+    scrim.addEventListener('click',closeSidebar);
+    clearButton.addEventListener('click',() => {
+      if (isSending) return;
+      const item = currentConversation();
+      if (item) { item.messages = []; item.title = '新对话'; item.updatedAt = Date.now(); saveConversations(); }
+      renderHistory(); renderConversation(); statusNode.textContent = '当前对话已清空'; promptBox.value = ''; promptBox.focus();
+    });
+    promptBox.addEventListener('input',autoResize);
+    promptBox.addEventListener('keydown',event => { if (event.key === 'Enter' && !event.shiftKey && !event.isComposing) { event.preventDefault(); form.requestSubmit(); } });
+    form.addEventListener('submit',async event => {
+      event.preventDefault(); if (isSending) return;
+      const content = promptBox.value.trim(); if (!content) return;
+      if (!activeId) { const item = {id:`${Date.now()}-${Math.random().toString(36).slice(2,8)}`,title:'新对话',messages:[],updatedAt:Date.now()}; conversations.unshift(item); activeId = item.id; }
+      const item = currentConversation(); item.messages.push({role:'user',content}); updateConversationTitle(item,content); item.updatedAt = Date.now(); saveConversations(); renderHistory();
+      document.querySelector('#welcome')?.remove(); addMessage('user',content); promptBox.value = ''; autoResize(); statusNode.textContent = '正在连接模型…'; setSending(true);
+      try {
+        const history = item.messages.map(({role,content})=>({role,content}));
+        const response = await fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({ messages: history })});
+        let result; try { result = await response.json(); } catch { throw new Error('服务器返回内容无法识别，请稍后重试。'); }
+        if (response.status === 401) { lockApp('登录状态已过期，请重新登录。'); throw new Error('请先登录后再使用。'); }
+        if (!response.ok) throw new Error(result.error || '请求失败');
+        if (typeof result.answer !== 'string') throw new Error('模型响应格式不正确。');
+        const meta = [result.provider,result.model].filter(Boolean).join(' · ');
+        history.push({ role: 'assistant', content: result.answer });
+        item.messages.push({role:'assistant',content:result.answer,meta}); item.updatedAt = Date.now(); saveConversations(); addMessage('assistant',result.answer,meta); statusNode.textContent = '响应完成'; renderHistory();
+      } catch (error) {
+        item.messages.pop(); saveConversations();
+        const lastMessage = messagesNode.querySelector('.message.user:last-of-type'); if (lastMessage) lastMessage.remove();
+        promptBox.value = content; autoResize(); statusNode.textContent = error instanceof TypeError ? '无法连接服务，请确认 Uni AI 服务正在运行。' : error.message;
+      } finally { setSending(false); promptBox.focus(); }
+    });
+    if (conversations.length) { activeId = conversations[0].id; renderHistory(); renderConversation(); }
+    else { bindSuggestions(); }
+
+    /* ---------- account ---------- */
+    const authScreen = document.querySelector('#auth-screen');
+    const authForm = document.querySelector('#auth-form');
+    const authEmail = document.querySelector('#auth-email');
+    const authPassword = document.querySelector('#auth-password');
+    const authCode = document.querySelector('#auth-code');
+    const authCodeRow = document.querySelector('#auth-code-row');
+    const authSendCode = document.querySelector('#auth-send-code');
+    const authSubmit = document.querySelector('#auth-submit');
+    const authNote = document.querySelector('#auth-note');
+    const authTitle = document.querySelector('#auth-title');
+    const authSub = document.querySelector('#auth-sub');
+    const authCancel = document.querySelector('#auth-cancel');
+    const authRemember = document.querySelector('#auth-remember');
+    const passkeyLoginBtn = document.querySelector('#passkey-login');
+    const passkeySplit = document.querySelector('#passkey-split');
+    const passkeyManageBtn = document.querySelector('#passkey-btn');
+    const logoutBtn = document.querySelector('#logout-btn');
+    const profileName = document.querySelector('#profile-name');
+    const profileNote = document.querySelector('#profile-note');
+    const profileAvatar = document.querySelector('#profile-avatar');
+    const authTabs = Array.from(document.querySelectorAll('[data-auth-tab]'));
+    const authTurnstile = document.querySelector('#auth-turnstile');
+    let authMode = 'login';
+    let authBusy = false;
+    let cooldownTimer = null;
+    let bootstrapMode = false;
+    let tsWidget = null;
+    let tsToken = '';
+
+    function loadTurnstileScript() {
+      return new Promise(resolve => {
+        if (window.turnstile) { resolve(true); return; }
+        const existing = document.querySelector('script[data-turnstile]');
+        if (existing) {
+          existing.addEventListener('load', () => resolve(!!window.turnstile), { once: true });
+          existing.addEventListener('error', () => resolve(false), { once: true });
+          return;
+        }
+        const tag = document.createElement('script');
+        tag.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
+        tag.async = true;
+        tag.defer = true;
+        tag.setAttribute('data-turnstile', '1');
+        tag.setAttribute('nonce', document.querySelector('script[nonce]')?.getAttribute('nonce') || '');
+        tag.onload = () => resolve(!!window.turnstile);
+        tag.onerror = () => resolve(false);
+        document.head.appendChild(tag);
+      });
+    }
+    function showTurnstileHint(text) {
+      authTurnstile.textContent = '';
+      const box = document.createElement('div');
+      box.className = 'ts-hint';
+      const label = document.createElement('span');
+      label.textContent = text;
+      const retry = document.createElement('button');
+      retry.type = 'button';
+      retry.className = 'ts-retry';
+      retry.textContent = '重试';
+      retry.addEventListener('click', () => {
+        authTurnstile.textContent = '';
+        initTurnstile();
+      });
+      box.appendChild(label);
+      box.appendChild(retry);
+      authTurnstile.appendChild(box);
+    }
+    async function initTurnstile() {
+      if (!authTurnstile) return;
+      // 服务端只在真正会校验时才下发 sitekey；没下发就完全不渲染控件，
+      // 避免出现"控件画出来但服务端并不校验"的自相矛盾状态。
+      let config = null;
+      try {
+        const response = await fetch('/api/auth/config');
+        if (response.ok) config = await response.json();
+      } catch (error) { return; }
+      if (!config || !config.turnstile_sitekey) return;
+
+      const ready = await loadTurnstileScript();
+      if (!ready) {
+        showTurnstileHint('人机验证组件加载失败，请检查网络后重试。');
+        return;
+      }
+      try {
+        tsWidget = window.turnstile.render(authTurnstile, {
+          sitekey: config.turnstile_sitekey,
+          theme: 'dark',
+          language: 'zh-cn',
+          size: 'flexible',
+          callback: token => { tsToken = token; },
+          'expired-callback': () => { tsToken = ''; },
+          'timeout-callback': () => { tsToken = ''; },
+          'error-callback': () => {
+            tsToken = '';
+            showTurnstileHint('人机验证失败，请点击重试。');
+            return true;
+          }
+        });
+      } catch (error) {
+        showTurnstileHint('人机验证初始化失败，请刷新页面。');
+      }
+    }
+    function resetTurnstile() {
+      tsToken = '';
+      if (tsWidget !== null && window.turnstile) {
+        try { window.turnstile.reset(tsWidget); } catch (error) { /* ignore */ }
+      }
+    }
+    async function humanToken() {
+      if (tsWidget === null) return '';
+      if (tsToken) return tsToken;
+      const deadline = Date.now() + 8000;
+      while (Date.now() < deadline && !tsToken) {
+        await new Promise(resolve => setTimeout(resolve, 150));
+      }
+      return tsToken || '';
+    }
+    const passkeySupported = !!(window.PublicKeyCredential && navigator.credentials && navigator.credentials.get);
+
+    function b64uToBytes(text) {
+      const normalized = String(text).replace(/-/g, '+').replace(/_/g, '/');
+      const padded = normalized + '='.repeat((4 - normalized.length % 4) % 4);
+      const binary = atob(padded);
+      const bytes = new Uint8Array(binary.length);
+      for (let index = 0; index < binary.length; index += 1) bytes[index] = binary.charCodeAt(index);
+      return bytes;
+    }
+    function bytesToB64u(buffer) {
+      const bytes = new Uint8Array(buffer);
+      let binary = '';
+      for (let index = 0; index < bytes.length; index += 1) binary += String.fromCharCode(bytes[index]);
+      return btoa(binary).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+    }
+    function credentialDescriptors(list) {
+      return (list || []).map(item => ({ type: item.type || 'public-key', id: b64uToBytes(item.id) }));
+    }
+    function deviceLabel() {
+      const ua = navigator.userAgent || '';
+      if (/iPhone/.test(ua)) return 'iPhone';
+      if (/iPad/.test(ua)) return 'iPad';
+      if (/Android/.test(ua)) return 'Android';
+      if (/Macintosh/.test(ua)) return 'Mac';
+      if (/Windows/.test(ua)) return 'Windows';
+      return '本机设备';
+    }
+    function updatePasskeyButton(count) {
+      if (!passkeyManageBtn) return;
+      if (!passkeySupported) { passkeyManageBtn.hidden = true; return; }
+      passkeyManageBtn.hidden = false;
+      passkeyManageBtn.textContent = count > 0
+        ? `指纹 / 面容已启用（${count}）· 再加一个`
+        : '启用指纹 / 面容登录';
+    }
+    function togglePasskeyLogin() {
+      const show = passkeySupported && authMode === 'login';
+      if (passkeySplit) passkeySplit.hidden = !show;
+      if (passkeyLoginBtn) passkeyLoginBtn.hidden = !show;
+    }
+
+    function setNote(text, kind) {
+      authNote.textContent = text || '';
+      if (kind) authNote.dataset.kind = kind; else delete authNote.dataset.kind;
+    }
+    function applyMode(mode) {
+      authMode = mode;
+      authTabs.forEach(tab => tab.setAttribute('aria-selected', String(tab.dataset.authTab === mode)));
+      if (mode === 'register') {
+        authTitle.textContent = '创建你的账号';
+        authSub.textContent = '先获取邮箱验证码，再设置密码。';
+        bootstrapMode = false;
+        authCodeRow.hidden = false;
+        authSubmit.textContent = '注册并登录';
+        authPassword.setAttribute('autocomplete', 'new-password');
+        authPassword.placeholder = '至少 8 位，含字母和数字';
+      } else {
+        authTitle.textContent = '登录你的工作空间';
+        authSub.textContent = '使用邮箱和密码继续。';
+        bootstrapMode = false;
+        authCodeRow.hidden = true;
+        authSubmit.textContent = '登录';
+        authPassword.setAttribute('autocomplete', 'current-password');
+        authPassword.placeholder = '你的密码';
+      }
+      setNote('');
+      authCancel.dataset.show = '0';
+      togglePasskeyLogin();
+    }
+    function lockApp(reason) {
+      document.body.classList.add('auth-locked');
+      authScreen.hidden = false;
+      profileName.textContent = 'Uni Workspace';
+      profileNote.textContent = 'Personal intelligence system';
+      profileAvatar.textContent = 'U';
+      authPassword.value = '';
+      applyMode('login');
+      if (reason) setNote(reason, 'error');
+      authEmail.focus();
+    }
+    function unlockApp(email, passkeyCount) {
+      document.body.classList.remove('auth-locked');
+      authScreen.hidden = true;
+      const name = (email || '').split('@')[0] || 'Uni';
+      profileName.textContent = name;
+      profileNote.textContent = email || '';
+      profileAvatar.textContent = (name[0] || 'U').toUpperCase();
+      updatePasskeyButton(passkeyCount || 0);
+    }
+    async function postAuth(path, payload) {
+      const response = await fetch(path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload || {}) });
+      let data = null;
+      try { data = await response.json(); } catch { data = null; }
+      if (!response.ok) throw new Error((data && data.error) || `请求失败（${response.status}）`);
+      return data || {};
+    }
+    function startCooldown(seconds) {
+      let left = seconds;
+      clearInterval(cooldownTimer);
+      authSendCode.disabled = true;
+      const paint = () => { authSendCode.textContent = `${left}s 后重发`; };
+      paint();
+      cooldownTimer = setInterval(() => {
+        left -= 1;
+        if (left <= 0) { clearInterval(cooldownTimer); authSendCode.disabled = false; authSendCode.textContent = '重新获取'; }
+        else paint();
+      }, 1000);
+    }
+
+    authTabs.forEach(tab => tab.addEventListener('click', () => { if (!authBusy) applyMode(tab.dataset.authTab); }));
+    authCancel.addEventListener('click', () => { applyMode('login'); authEmail.focus(); });
+    authSendCode.addEventListener('click', async () => {
+      const email = authEmail.value.trim();
+      if (!email) { setNote('请先填写邮箱。', 'error'); authEmail.focus(); return; }
+      authSendCode.disabled = true;
+      setNote('正在发送…');
+      try {
+        const turnstileToken = await humanToken();
+        const data = await postAuth('/api/auth/send-code', { email, turnstile: turnstileToken });
+        if (turnstileToken) resetTurnstile();
+        if (data.bootstrap) {
+          bootstrapMode = true;
+          authCodeRow.hidden = true;
+          authSub.textContent = '站点首次初始化，无需验证码。';
+          setNote(data.message || '首次初始化：无需验证码，直接设置密码。', 'ok');
+          authSendCode.disabled = false;
+          authPassword.focus();
+          return;
+        }
+        setNote(data.message || '验证码已发送，请查收邮箱。', 'ok');
+        startCooldown(60);
+        authCode.focus();
+      } catch (error) {
+        setNote(error.message, 'error');
+        if (/已注册/.test(error.message)) authCancel.dataset.show = '1';
+        authSendCode.disabled = false;
+      }
+    });
+    authForm.addEventListener('submit', async event => {
+      event.preventDefault();
+      if (authBusy) return;
+      const email = authEmail.value.trim();
+      const password = authPassword.value;
+      if (!email) { setNote('请填写邮箱。', 'error'); authEmail.focus(); return; }
+      if (!password) { setNote('请填写密码。', 'error'); authPassword.focus(); return; }
+      if (authMode === 'register' && !bootstrapMode && !authCode.value.trim()) { setNote('请填写邮箱验证码。', 'error'); authCode.focus(); return; }
+      authBusy = true;
+      authSubmit.disabled = true;
+      const registering = authMode === 'register';
+      setNote(registering ? '正在创建账号…' : '正在登录…');
+      try {
+        const remember = !!(authRemember && authRemember.checked);
+        let turnstileToken = '';
+        if (registering && !bootstrapMode) {
+          setNote('正在完成人机验证…');
+          turnstileToken = await humanToken();
+        }
+        const payload = registering
+          ? (bootstrapMode
+            ? { email, password, remember }
+            : { email, code: authCode.value.trim(), password, remember, turnstile: turnstileToken })
+          : { email, password, remember };
+        const data = await postAuth(registering ? '/api/auth/register' : '/api/auth/login', payload);
+        if (turnstileToken) resetTurnstile();
+        authForm.reset();
+        authCode.value = '';
+        unlockApp((data.user && data.user.email) || email, data.user && data.user.passkeys);
+        statusNode.textContent = registering ? '注册成功，已登录。' : '已登录。';
+        promptBox.focus();
+      } catch (error) {
+        if (/人机验证/.test(error.message)) resetTurnstile();
+        setNote(error.message, 'error');
+      } finally {
+        authBusy = false;
+        authSubmit.disabled = false;
+      }
+    });
+    if (passkeyLoginBtn) {
+      passkeyLoginBtn.addEventListener('click', async () => {
+        if (authBusy) return;
+        authBusy = true;
+        passkeyLoginBtn.disabled = true;
+        setNote('请在弹出的提示里验证指纹 / 面容…');
+        try {
+          const email = authEmail.value.trim();
+          const options = await postAuth('/api/auth/passkey/login/options', email ? { email } : {});
+          const credential = await navigator.credentials.get({
+            publicKey: {
+              challenge: b64uToBytes(options.challenge),
+              rpId: options.rpId,
+              timeout: options.timeout,
+              userVerification: options.userVerification,
+              allowCredentials: credentialDescriptors(options.allowCredentials),
+            },
+          });
+          const response = credential.response;
+          const data = await postAuth('/api/auth/passkey/login', {
+            id: credential.id,
+            rawId: bytesToB64u(credential.rawId),
+            remember: !!(authRemember && authRemember.checked),
+            response: {
+              clientDataJSON: bytesToB64u(response.clientDataJSON),
+              authenticatorData: bytesToB64u(response.authenticatorData),
+              signature: bytesToB64u(response.signature),
+              userHandle: response.userHandle ? bytesToB64u(response.userHandle) : null,
+            },
+          });
+          authForm.reset();
+          authCode.value = '';
+          unlockApp(data.user.email, data.user.passkeys);
+          statusNode.textContent = '已通过指纹 / 面容登录。';
+          promptBox.focus();
+        } catch (error) {
+          if (error && error.name === 'NotAllowedError') {
+            setNote('已取消，或这台设备没有登记过可用于本站的指纹 / 面容。', 'error');
+          } else if (error && error.name === 'InvalidStateError') {
+            setNote('这台设备尚未与账号绑定，请先用邮箱密码登录后启用。', 'error');
+          } else {
+            setNote((error && error.message) || '指纹 / 面容登录失败。', 'error');
+          }
+        } finally {
+          authBusy = false;
+          passkeyLoginBtn.disabled = false;
+        }
+      });
+    }
+    if (passkeyManageBtn) {
+      passkeyManageBtn.addEventListener('click', async () => {
+        if (!passkeySupported || passkeyManageBtn.disabled) return;
+        const previousLabel = passkeyManageBtn.textContent;
+        passkeyManageBtn.disabled = true;
+        passkeyManageBtn.textContent = '等待确认…';
+        try {
+          const options = await postAuth('/api/auth/passkey/register/options', {});
+          const credential = await navigator.credentials.create({
+            publicKey: {
+              challenge: b64uToBytes(options.challenge),
+              rp: options.rp,
+              user: {
+                id: b64uToBytes(options.user.id),
+                name: options.user.name,
+                displayName: options.user.displayName,
+              },
+              pubKeyCredParams: options.pubKeyCredParams,
+              timeout: options.timeout,
+              attestation: options.attestation,
+              authenticatorSelection: options.authenticatorSelection,
+              excludeCredentials: credentialDescriptors(options.excludeCredentials),
+            },
+          });
+          const response = credential.response;
+          const data = await postAuth('/api/auth/passkey/register', {
+            id: credential.id,
+            rawId: bytesToB64u(credential.rawId),
+            label: deviceLabel(),
+            response: {
+              clientDataJSON: bytesToB64u(response.clientDataJSON),
+              attestationObject: bytesToB64u(response.attestationObject),
+            },
+          });
+          updatePasskeyButton(data.passkeys || 0);
+          statusNode.textContent = '已启用指纹 / 面容登录，下次可一键进入。';
+        } catch (error) {
+          passkeyManageBtn.textContent = previousLabel;
+          if (error && error.name === 'NotAllowedError') statusNode.textContent = '已取消启用。';
+          else if (error && error.name === 'InvalidStateError') statusNode.textContent = '这台设备已经登记过了。';
+          else statusNode.textContent = (error && error.message) || '启用失败。';
+        } finally {
+          passkeyManageBtn.disabled = false;
+        }
+      });
+    }
+    logoutBtn.addEventListener('click', async () => {
+      try { await postAuth('/api/auth/logout', {}); } catch {}
+      lockApp('已退出登录。');
+    });
+    (async function bootAuth() {
+      applyMode('login');
+      initTurnstile();
+      try {
+        const response = await fetch('/api/auth/me');
+        const data = await response.json();
+        if (data && data.user) { unlockApp(data.user.email, data.user.passkeys); return; }
+      } catch {}
+      lockApp('');
+    })();
   </script>
 </body>
 </html>
