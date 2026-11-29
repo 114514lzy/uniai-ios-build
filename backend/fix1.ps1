@@ -1,7 +1,7 @@
 # Uni AI - one-shot repair: stop the harmful watchdog, restore out-of-band channel
 # Run as Administrator ON THE SERVER. Does NOT touch network adapters.
 $ErrorActionPreference = 'SilentlyContinue'
-$sha    = '55dbefbb3f99fac30f142524be55fc0fa3e6ede2'
+$sha    = '75e9c2e9e02d7058e275e0385b9d937a2c041170'
 $base   = 'https://cdn.jsdelivr.net/gh/114514lzy/uniai-ios-build@' + $sha + '/backend'
 $dst    = 'C:\UniAI\app'
 $python = 'C:\UniAI\python\python.exe'
