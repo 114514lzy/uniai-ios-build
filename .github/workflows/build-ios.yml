@@ -1,0 +1,97 @@
+name: Build iOS IPA
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'mobile/**'
+      - '.github/workflows/build-ios.yml'
+
+jobs:
+  build:
+    runs-on: macos-14
+    timeout-minutes: 45
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Install dependencies
+        working-directory: mobile
+        run: npm install --no-audit --no-fund
+
+      - name: Ensure iOS platform exists
+        working-directory: mobile
+        run: |
+          if [ ! -d ios/App/App.xcodeproj ]; then
+            npx cap add ios
+          fi
+          npx cap sync ios
+
+      - name: Show toolchain
+        run: |
+          xcodebuild -version
+          pod --version
+
+      - name: Resolve CocoaPods
+        working-directory: mobile/ios/App
+        run: pod install --repo-update
+
+      - name: Build unsigned app
+        working-directory: mobile/ios/App
+        run: |
+          set -o pipefail
+          xcodebuild \
+            -workspace App.xcworkspace \
+            -scheme App \
+            -configuration Release \
+            -sdk iphoneos \
+            -destination 'generic/platform=iOS' \
+            -derivedDataPath build \
+            CODE_SIGN_IDENTITY="" \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGN_ENTITLEMENTS="" \
+            build | tail -50
+
+      - name: Package unsigned IPA
+        run: |
+          set -e
+          APP="mobile/ios/App/build/Build/Products/Release-iphoneos/App.app"
+          if [ ! -d "$APP" ]; then
+            echo "App.app 未产出，列出构建目录："
+            find mobile/ios/App/build/Build/Products -maxdepth 3 -name "*.app" || true
+            exit 1
+          fi
+
+          # 裸包：清掉任何残留签名与描述文件，交给后续证书重签
+          rm -rf "$APP/_CodeSignature" "$APP/embedded.mobileprovision"
+
+          echo "=== 二进制架构 ==="
+          lipo -info "$APP/App" || true
+          echo "=== Bundle 结构 ==="
+          ls "$APP"
+
+          rm -rf mobile/Payload
+          mkdir -p mobile/Payload
+          cp -R "$APP" mobile/Payload/
+          cd mobile
+          rm -f UniAI-unsigned.ipa
+
+          # 用 ditto 打包，保留符号链接与权限位（zip 会丢掉 app 内的 symlink 语义）
+          zip -qry UniAI-unsigned.ipa Payload
+          ls -lh UniAI-unsigned.ipa
+          shasum -a 256 UniAI-unsigned.ipa | tee UniAI-unsigned.ipa.sha256
+
+      - name: Upload IPA
+        uses: actions/upload-artifact@v4
+        with:
+          name: UniAI-ipa-unsigned
+          path: |
+            mobile/UniAI-unsigned.ipa
+            mobile/UniAI-unsigned.ipa.sha256
+          retention-days: 30

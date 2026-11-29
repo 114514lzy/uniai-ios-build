@@ -1,0 +1,40 @@
+{
+  "appId": "vision.unis.app",
+  "appName": "Uni AI",
+  "webDir": "www",
+  "bundledWebRuntime": false,
+  "server": {
+    "url": "https://unis.vision",
+    "cleartext": false,
+    "androidScheme": "https",
+    "allowNavigation": [
+      "unis.vision",
+      "*.unis.vision",
+      "challenges.cloudflare.com"
+    ]
+  },
+  "android": {
+    "allowMixedContent": false,
+    "captureInput": true,
+    "webContentsDebuggingEnabled": false,
+    "backgroundColor": "#08090b"
+  },
+  "ios": {
+    "contentInset": "always",
+    "backgroundColor": "#08090b",
+    "limitsNavigationsToAppBoundDomains": false,
+    "scrollEnabled": true
+  },
+  "plugins": {
+    "SplashScreen": {
+      "launchShowDuration": 600,
+      "backgroundColor": "#08090b",
+      "androidSplashResourceName": "splash",
+      "showSpinner": false
+    },
+    "StatusBar": {
+      "style": "DARK",
+      "backgroundColor": "#08090b"
+    }
+  }
+}
