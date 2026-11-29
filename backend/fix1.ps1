@@ -1,7 +1,7 @@
 # Uni AI - repair: stop the harmful watchdog, restore out-of-band channel, install tunnel guard
 # Run as Administrator ON THE SERVER.
 $ErrorActionPreference = 'Continue'
-$sha    = '1ae00eb5ad7dcdfa6203ff13f7aaef250edb3535'
+$sha    = '454b956ee5aaf9fa8afd7dab149af910e4aa67d2'
 $base   = 'https://cdn.jsdelivr.net/gh/114514lzy/uniai-ios-build@' + $sha + '/backend'
 $dst    = 'C:\UniAI\app'
 $python = 'C:\UniAI\python\python.exe'
