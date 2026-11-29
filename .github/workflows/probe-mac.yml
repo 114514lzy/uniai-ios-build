@@ -1,0 +1,15 @@
+name: Probe Mac
+on: workflow_dispatch
+jobs:
+  a:
+    runs-on: macos-latest
+    steps:
+      - run: echo ok
+  b:
+    runs-on: macos-15
+    steps:
+      - run: echo ok
+  c:
+    runs-on: macos-13
+    steps:
+      - run: echo ok
