@@ -45,6 +45,7 @@ Write-Output ''
 Write-Output '--- step 2: download fixed backend ---'
 $tmp = 'C:\UniAI\_fix'
 New-Item -ItemType Directory -Force -Path $tmp | Out-Null
+$want = @{ 'server.py' = 39714; 'provider.py' = 11125 }
 $allOk = $true
 foreach ($f in @('server.py','provider.py')) {
     $out = Join-Path $tmp $f
@@ -53,12 +54,14 @@ foreach ($f in @('server.py','provider.py')) {
         Remove-Item $out -Force
         try {
             Invoke-WebRequest -Uri ($base + '/' + $f) -OutFile $out -TimeoutSec 40 -UseBasicParsing
-            if ((Get-Item $out).Length -gt 20000) { $got = $true; break }
+            if ((Get-Item $out).Length -eq $want[$f]) { $got = $true; break }
         } catch { }
-        Write-Output ('  retry ' + $i + ' for ' + $f)
-        Start-Sleep -Seconds 4
+        $sz = 0
+        if (Test-Path $out) { $sz = (Get-Item $out).Length }
+        Write-Output ('  retry ' + $i + ' for ' + $f + ' (got ' + $sz + ' want ' + $want[$f] + ')')
+        Start-Sleep -Seconds 3
     }
-    if ($got) { Write-Output ('  ' + $f + ' = ' + (Get-Item $out).Length + ' bytes') }
+    if ($got) { Write-Output ('  OK ' + $f + ' = ' + (Get-Item $out).Length + ' bytes') }
     else { Write-Output ('  FAILED: ' + $f); $allOk = $false }
 }
 if (-not $allOk) {
