@@ -19,6 +19,9 @@
       && window.Capacitor.isNativePlatform());
   } catch (e) { /* 老 WebView 没有 Capacitor */ }
 
+  // Electron 桌面端用 app://local/ 私有协议加载本地界面，同样需要这套桥接。
+  if (!native && location.protocol === 'app:') native = true;
+
   if (!native) return;
 
   var BASE = 'https://unis.vision';
